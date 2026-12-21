@@ -157,6 +157,10 @@ export function Footer() {
         All facts are linked to published sources. Photographs and articles remain the property of their publishers and are linked, not
         reproduced. Corrections are welcome through the Share a Memory section.
       </p>
+      <p className="display mx-auto mt-6 max-w-3xl text-xl italic leading-snug text-gold sm:text-2xl">
+        Lovingly Developed and Deployed by Cornerstone Tech Advisory LLP, in Fond and Grateful Memory of Our Beloved Former Principal of
+        Madras Christian College, Dr. Mithra G. Augustine.
+      </p>
     </footer>
   )
 }
