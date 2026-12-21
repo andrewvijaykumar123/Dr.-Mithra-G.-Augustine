@@ -1,6 +1,13 @@
 import { Section } from '../components/Section'
-import { Reveal } from '../lib/motion'
-import { storyIntro, storyParagraphs } from '../data/biography'
+import { Counter, Ornament, Reveal } from '../lib/motion'
+import { mccChapters, storyIntro, storyParagraphs } from '../data/biography'
+
+const stats = [
+  { to: 14, suffix: 'th', label: 'Principal of Madras Christian College' },
+  { to: 8, suffix: '', label: 'years as Principal, 1981 to 1989' },
+  { to: 150, suffix: '', label: 'years of the college marked in 1987' },
+  { to: mccChapters.length, suffix: '', label: 'roles held on one campus' },
+]
 
 export function Story() {
   return (
@@ -23,6 +30,18 @@ export function Story() {
           </Reveal>
         </div>
       </div>
+      <Ornament className="mt-20" />
+      <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 text-center md:grid-cols-4">
+        {stats.map((s) => (
+          <Reveal key={s.label} className="flex flex-col-reverse">
+            <dt className="mx-auto mt-2 max-w-[14rem] text-sm text-charcoal/75">{s.label}</dt>
+            <dd className="display text-6xl text-forest [font-variant-numeric:lining-nums] sm:text-7xl">
+              <Counter to={s.to} />
+              {s.suffix}
+            </dd>
+          </Reveal>
+        ))}
+      </dl>
     </Section>
   )
 }

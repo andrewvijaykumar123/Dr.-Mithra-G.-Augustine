@@ -26,7 +26,7 @@ export function Lightbox({ photos, index, onClose, onChange }: { photos: Photo[]
 
   const btn = 'grid h-11 w-11 place-items-center border border-ivory/30 text-ivory hover:border-gold hover:text-gold'
   return (
-    <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[70] flex flex-col bg-navy/95 text-ivory">
+    <div role="dialog" aria-modal="true" aria-label="Photo viewer" data-lenis-prevent className="fixed inset-0 z-[70] flex flex-col bg-navy/95 text-ivory">
       <div className="flex items-center justify-end gap-2 p-3">
         <button type="button" className={btn} aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(1, z - 0.5))}><ZoomOut size={18} /></button>
         <button type="button" className={btn} aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(3, z + 0.5))}><ZoomIn size={18} /></button>

@@ -93,3 +93,26 @@ body {
 
 @keyframes dash { to { stroke-dashoffset: -24; } }
 .flow { stroke-dasharray: 4 8; animation: dash 3s linear infinite; }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-scrolling iframe { pointer-events: none; }
+
+::selection { background: var(--color-gold); color: var(--color-navy); }
+
+
+
+
+/* Cards rise gently on hover */
+.lift {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s;
+}
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 40px -22px rgb(16 27 43 / 0.45);
+  border-color: var(--color-gold);
+}
+@media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }

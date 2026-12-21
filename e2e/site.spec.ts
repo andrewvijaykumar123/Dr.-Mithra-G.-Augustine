@@ -73,3 +73,34 @@ test('no serious accessibility violations on home', async ({ page }) => {
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 })
+
+test('intro curtain plays once per visit and can be skipped', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
+  await page.goto('./')
+  await expect(page.getByTestId('intro')).toBeAttached()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('intro')).toHaveCount(0, { timeout: 5000 })
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Mithra')
+  await page.reload()
+  await expect(page.getByTestId('intro')).toHaveCount(0)
+})
+
+test('timeline pins and travels sideways on desktop', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'pinned layout is desktop only')
+  await page.goto('./')
+  await page.evaluate(() => window.scrollTo(0, (document.getElementById('timeline')?.offsetTop ?? 0) + 2200))
+  await page.waitForTimeout(600)
+  const x = await page.locator('#timeline ol').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)
+  expect(x).toBeLessThan(-200)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('mobile menu opens and navigates', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 1280, 'full nav is shown on wide screens')
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.locator('#mobile-menu')).toBeVisible()
+  await page.locator('#mobile-menu').getByRole('button', { name: 'Honours' }).click()
+  await expect(page.locator('#mobile-menu')).toHaveCount(0)
+})

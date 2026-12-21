@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowUp, Menu, X } from 'lucide-react'
+import { Magnetic, Ornament, ease } from '../lib/motion'
+import { scrollToElement, scrollToY, useLenis } from '../lib/smooth'
 
 export const navItems = [
   { id: 'story', label: 'Story' },
@@ -21,29 +24,41 @@ export const navItems = [
 export function useGoToSection() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const lenis = useLenis()
   return (id: string) => {
-    if (pathname !== '/') {
-      navigate('/')
-      setTimeout(() => document.getElementById(id)?.scrollIntoView(), 120)
-    } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (pathname === '/') {
+      const el = document.getElementById(id)
+      if (el) scrollToElement(lenis, el)
+      return
     }
+    navigate('/')
+    // The home page mounts after the route transition, so wait for the section to exist.
+    const started = performance.now()
+    const poll = () => {
+      const el = document.getElementById(id)
+      if (el) scrollToY(lenis, el.getBoundingClientRect().top + window.scrollY - 72, true)
+      else if (performance.now() - started < 3000) requestAnimationFrame(poll)
+    }
+    requestAnimationFrame(poll)
   }
 }
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
   const go = useGoToSection()
+  const lenis = useLenis()
   const { pathname } = useLocation()
+  const { scrollY } = useScroll()
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0
+    setScrolled(y > 60)
+    if (y < 120 || y < prev) setHidden(false)
+    else if (y > prev + 4 && y > 400) setHidden(true)
+  })
 
   useEffect(() => {
     if (pathname !== '/') return
@@ -62,8 +77,14 @@ export function Nav() {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+    lenis?.stop()
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      lenis?.start()
+      document.documentElement.style.overflow = ''
+    }
+  }, [open, lenis])
 
   const solid = scrolled || pathname !== '/' || open
   const choose = (id: string) => {
@@ -72,9 +93,15 @@ export function Nav() {
   }
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid ? 'bg-navy/95 backdrop-blur' : 'bg-transparent'}`}>
+    <>
+    <motion.header
+      animate={{ y: hidden && !open ? '-100%' : 0 }}
+      transition={{ duration: 0.45, ease }}
+      onFocusCapture={() => setHidden(false)}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ${solid ? 'bg-navy/90 shadow-[0_1px_0_rgba(198,166,107,0.18)] backdrop-blur-md' : 'bg-transparent'}`}
+    >
       <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <Link to="/" className="display text-xl tracking-wide text-ivory" onClick={() => window.scrollTo({ top: 0 })}>
+        <Link to="/" className="display text-xl tracking-wide text-ivory" onClick={() => { setOpen(false); scrollToY(lenis, 0) }}>
           M. G. Augustine
         </Link>
         <ul className="hidden items-center gap-5 xl:flex">
@@ -87,7 +114,7 @@ export function Nav() {
                 className={`relative py-1 text-sm transition-colors hover:text-gold ${active === n.id ? 'text-gold' : 'text-ivory/80'}`}
               >
                 {n.label}
-                <span className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ${active === n.id ? 'scale-x-100' : 'scale-x-0'}`} />
+                {active === n.id && <motion.span layoutId="nav-underline" transition={{ duration: 0.45, ease }} className="absolute inset-x-0 -bottom-0.5 h-px bg-gold" />}
               </button>
             </li>
           ))}
@@ -109,49 +136,74 @@ export function Nav() {
           {open ? <X /> : <Menu />}
         </button>
       </nav>
+    </motion.header>
+    <AnimatePresence>
       {open && (
-        <div id="mobile-menu" className="max-h-[80vh] overflow-y-auto border-t border-gold/20 bg-navy px-5 pb-6 xl:hidden">
-          <ul className="grid grid-cols-2 gap-1 pt-3">
-            {navItems.map((n) => (
-              <li key={n.id}>
-                <button type="button" onClick={() => choose(n.id)} className="min-h-11 w-full py-2 text-left text-ivory/90 hover:text-gold">
-                  {n.label}
-                </button>
-              </li>
+        <motion.div
+          id="mobile-menu"
+          data-lenis-prevent
+          initial={{ clipPath: 'inset(0 0 100% 0)' }}
+          animate={{ clipPath: 'inset(0 0 0% 0)' }}
+          exit={{ clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: 0.55, ease }}
+          className="fixed inset-0 z-40 overflow-y-auto bg-navy px-6 pb-10 pt-24 xl:hidden"
+        >
+          <ul className="grid gap-1">
+            {[...navItems.map((n) => ({ ...n, to: '' })), { id: 'archive', label: 'Archive', to: '/archive' }, { id: 'sources', label: 'Sources', to: '/sources' }].map((n, i) => (
+              <motion.li key={n.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.04, duration: 0.6, ease }}>
+                {n.to ? (
+                  <Link to={n.to} onClick={() => setOpen(false)} className="display block min-h-11 border-b border-ivory/10 py-2 text-3xl text-ivory">{n.label}</Link>
+                ) : (
+                  <button type="button" onClick={() => choose(n.id)} className="display min-h-11 w-full border-b border-ivory/10 py-2 text-left text-3xl text-ivory hover:text-gold">
+                    {n.label}
+                  </button>
+                )}
+              </motion.li>
             ))}
-            <li><Link to="/archive" onClick={() => setOpen(false)} className="block min-h-11 py-2 text-ivory/90">Archive</Link></li>
-            <li><Link to="/sources" onClick={() => setOpen(false)} className="block min-h-11 py-2 text-ivory/90">Sources</Link></li>
           </ul>
-        </div>
+        </motion.div>
       )}
-    </header>
+    </AnimatePresence>
+    </>
   )
 }
 
 export function BackToTop() {
   const [show, setShow] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 900)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-  if (!show) return null
+  const lenis = useLenis()
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (y) => setShow(y > 900))
   return (
-    <button
-      type="button"
-      aria-label="Back to top"
-      onClick={() => window.scrollTo({ top: 0 })}
-      className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full border border-gold/50 bg-navy text-gold shadow-lg hover:bg-gold hover:text-navy"
-    >
-      <ArrowUp size={20} />
-    </button>
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.6 }}
+          transition={{ duration: 0.35, ease }}
+          className="fixed bottom-5 right-5 z-40"
+        >
+          <Magnetic strength={0.4}>
+            <button
+              type="button"
+              aria-label="Back to top"
+              onClick={() => scrollToY(lenis, 0)}
+              className="grid h-12 w-12 place-items-center rounded-full border border-gold/50 bg-navy text-gold shadow-lg transition-colors hover:bg-gold hover:text-navy"
+            >
+              <ArrowUp size={20} />
+            </button>
+          </Magnetic>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
 export function Footer() {
   return (
-    <footer className="bg-navy px-5 py-12 text-center text-sm text-stone sm:px-8">
-      <p className="display text-2xl text-ivory">Dr. Mithra G. Augustine</p>
+    <footer className="bg-navy px-5 py-16 text-center text-sm text-stone sm:px-8">
+      <Ornament />
+      <p className="display mt-8 text-3xl text-ivory">Dr. Mithra G. Augustine</p>
       <p className="mt-2">A Digital Tribute · An independent, non-commercial remembrance.</p>
       <p className="mx-auto mt-4 max-w-2xl">
         All facts are linked to published sources. Photographs and articles remain the property of their publishers and are linked, not

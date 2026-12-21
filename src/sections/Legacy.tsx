@@ -23,7 +23,7 @@ export function Legacy() {
           {legacyPoints.map((p, i) => (
             <li key={p.title}>
               <Reveal delay={(i % 2) * 0.1} className="h-full">
-                <article className="h-full border-l-2 border-gold-deep bg-white/50 p-6">
+                <article className="lift h-full border-l-2 border-gold-deep bg-white/50 p-6">
                   <h3 className="display text-3xl text-forest">{p.title}</h3>
                   <p className="mt-3">{p.text}</p>
                   <SourceRefs ids={p.ids} />
