@@ -213,3 +213,7 @@ html[data-tv] :focus-visible {
   box-shadow: 0 0 0 10px rgb(198 166 107 / 0.25);
 }
 html[data-tv] .on-light :focus-visible { outline-color: var(--color-forest); box-shadow: 0 0 0 10px rgb(22 61 53 / 0.2); }
+
+/* Slow rotation for the orbit ring in the network diagram */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 60s linear infinite; }
