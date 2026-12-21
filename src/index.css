@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #101b2b;
+  --color-forest: #163d35;
+  --color-gold: #c6a66b;
+  --color-gold-deep: #7a5c22;
+  --color-ivory: #f7f3ea;
+  --color-charcoal: #20252b;
+  --color-stone: #8c8a84;
+  --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Libre Baskerville', Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background: var(--color-navy);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-charcoal);
+  background: var(--color-ivory);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.on-light :focus-visible { outline-color: var(--color-forest); }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-gold);
+  color: var(--color-navy);
+  padding: 0.6rem 1rem;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 1rem; }
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.display { font-family: var(--font-display); font-weight: 500; line-height: 1.05; }
+
+.prose-read { max-width: 62ch; font-size: 1.08rem; line-height: 1.8; }
+
+.gold-rule { height: 1px; width: 4rem; background: var(--color-gold); }
+
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 70% 30%, rgb(198 166 107 / 0.16), transparent 70%),
+    radial-gradient(50% 60% at 15% 90%, rgb(22 61 53 / 0.7), transparent 70%);
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-3%, -2%, 0) scale(1.06); }
+}
+.drift { animation: drift 28s ease-in-out infinite alternate; }
+
+@keyframes dash { to { stroke-dashoffset: -24; } }
+.flow { stroke-dasharray: 4 8; animation: dash 3s linear infinite; }
