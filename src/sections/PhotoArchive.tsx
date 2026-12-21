@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { VTLink as Link } from '../components/VTLink'
 import { ExternalLink, ImageOff } from 'lucide-react'
 import { Section } from '../components/Section'
 import { Lightbox } from '../components/Lightbox'

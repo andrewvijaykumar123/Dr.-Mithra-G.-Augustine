@@ -119,3 +119,49 @@ test('smooth scrolling responds to the mouse wheel and nav clicks', async ({ pag
   await page.getByRole('button', { name: 'Honours' }).first().click()
   await expect.poll(() => page.evaluate(() => Math.abs((document.getElementById('honours')?.getBoundingClientRect().top ?? 999) - 72)), { timeout: 6000 }).toBeLessThan(120)
 })
+
+test.describe('PWA', () => {
+  test('manifest and icons are served', async ({ page, request }) => {
+    await page.goto('./')
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+    expect(href).toContain('manifest.webmanifest')
+    const res = await request.get(new URL(href!, page.url()).href)
+    const m = await res.json()
+    expect(m.display).toBe('standalone')
+    expect(m.start_url).toContain('/Dr.-Mithra-G.-Augustine/')
+    expect(m.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true)
+    for (const i of m.icons) expect((await request.get(new URL(i.src, new URL(href!, page.url())).href)).ok()).toBe(true)
+  })
+
+  test('works offline after the first visit', async ({ page, context }) => {
+    await page.goto('./')
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15000 }).toBe(true)
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Mithra')
+    await expect(page.getByRole('status').filter({ hasText: 'You are offline' })).toBeVisible()
+    await context.setOffline(false)
+  })
+
+  test('install button stays hidden until the browser offers installation', async ({ page }) => {
+    await page.goto('./')
+    await expect(page.getByRole('button', { name: 'Install app' })).toHaveCount(0)
+  })
+})
+
+test('TV mode: remote arrow keys move focus between controls', async ({ page }) => {
+  await page.goto('./?tv=1')
+  await expect(page.locator('html')).toHaveAttribute('data-tv', '1')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('ArrowDown')
+  const first = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
+  expect(first.length).toBeGreaterThan(0)
+  await page.keyboard.press('ArrowRight')
+  const second = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
+  expect(second).not.toBe(first)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})

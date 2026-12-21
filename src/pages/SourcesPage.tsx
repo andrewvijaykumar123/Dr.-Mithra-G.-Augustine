@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { VTLink as Link } from '../components/VTLink'
 import { SourcesList } from '../sections/SourcesList'
 
 export default function SourcesPage() {

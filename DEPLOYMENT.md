@@ -13,3 +13,7 @@ GitHub Pages is static, so there is no server to store submissions. The "Share a
 
 **Action needed:** set `CONTACT_EMAIL` in `src/lib/config.ts`. It is currently a placeholder (`tribute-editor@example.com`); while it is a placeholder the form tells visitors to use "Copy message".
 A third-party form service (e.g. Formspree) could replace this, but would send visitors' data to that provider, has free-tier limits, and needs a public endpoint ID. It was not used.
+
+## PWA cache behaviour
+
+The service worker (`dist/sw.js`) is generated at build time with a content-hashed precache, `cleanupOutdatedCaches` and a prompt-to-update flow, so each deploy invalidates old assets automatically. The manifest scope and `start_url` use the `/Dr.-Mithra-G.-Augustine/` base path; if the repository is renamed, update `base` in `vite.config.ts` as well.

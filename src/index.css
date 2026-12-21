@@ -116,3 +116,100 @@ html.lenis, html.lenis body { height: auto; }
   border-color: var(--color-gold);
 }
 @media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }
+@media (hover: none) { .lift:hover { transform: none; box-shadow: none; } }
+
+/* ---------- Device scaling: phone → laptop → ultra-wide → 4K TV ---------- */
+@media (max-width: 359px) { html { font-size: 15px; } }
+@media (min-width: 2560px) { html { font-size: calc(16px + (100vw - 2560px) * 0.003); } }
+html[data-tv] { font-size: clamp(20px, 1.25vw, 40px); scroll-behavior: smooth; }
+body { overscroll-behavior-y: contain; }
+
+:root { --gutter: 1.25rem; --curve: clamp(1.25rem, 4vw, 4rem); }
+@media (min-width: 640px) { :root { --gutter: 2rem; } }
+
+/* Keep content clear of notches and rounded corners (landscape phones, installed PWA). */
+section[id], footer {
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+nav[aria-label='Main'] {
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+/* ---------- Curved, overlapping section edges ---------- */
+header#top ~ section[id],
+header#top ~ footer {
+  position: relative;
+  margin-top: calc(var(--curve) * -1);
+  border-top-left-radius: var(--curve);
+  border-top-right-radius: var(--curve);
+  padding-top: calc(var(--curve) + 6rem);
+}
+@media (min-width: 768px) { header#top ~ section[id] { padding-top: calc(var(--curve) + 8rem); } }
+main ~ footer {
+  position: relative;
+  margin-top: calc(var(--curve) * -1);
+  border-top-left-radius: var(--curve);
+  border-top-right-radius: var(--curve);
+  padding-top: calc(var(--curve) + 4rem);
+}
+
+/* ---------- Glass surfaces ---------- */
+.glass {
+  background: rgb(16 27 43 / 0.78);
+  border: 1px solid rgb(198 166 107 / 0.3);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.glass-soft { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05); }
+@supports (backdrop-filter: blur(1px)) {
+  .glass { background: rgb(16 27 43 / 0.55); backdrop-filter: blur(16px) saturate(1.5); }
+  .glass-soft { backdrop-filter: blur(10px) saturate(1.3); }
+}
+
+/* Animated gold edge that travels around a card on hover or focus */
+@property --edge-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes edge-spin { to { --edge-angle: 360deg; } }
+.lift { position: relative; }
+.lift::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--edge-angle), transparent 0 60%, var(--color-gold) 82%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+  animation: edge-spin 5s linear infinite;
+}
+.lift:hover::before, .lift:focus-within::before { opacity: 1; }
+
+/* ---------- Native View Transitions: new page wipes down over the old ---------- */
+::view-transition-old(root) { animation: vt-out 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-new(root) { animation: vt-wipe 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes vt-out { to { opacity: 0.6; transform: scale(0.985); } }
+@keyframes vt-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- Memorial candle ---------- */
+@keyframes flame {
+  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+  25% { transform: scale(0.96, 1.05) rotate(1.5deg); }
+  50% { transform: scale(1.03, 0.97) rotate(-0.5deg); }
+  75% { transform: scale(0.97, 1.04) rotate(1deg); }
+}
+@keyframes glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.12); } }
+.candle-flame { transform-origin: 50% 100%; animation: flame 2.6s ease-in-out infinite; }
+.candle-glow { animation: glow 3.2s ease-in-out infinite; }
+
+/* ---------- Smart TV / remote control ---------- */
+html[data-tv] :focus-visible {
+  outline: 4px solid var(--color-gold);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 10px rgb(198 166 107 / 0.25);
+}
+html[data-tv] .on-light :focus-visible { outline-color: var(--color-forest); box-shadow: 0 0 0 10px rgb(22 61 53 / 0.2); }

@@ -32,3 +32,13 @@ All content lives in `src/data/*.ts` with types in `src/types/content.ts`. See [
 - Everything respects `prefers-reduced-motion`: the intro, smooth scroll, particles, cursor, curtain and pinned timeline are all disabled, and content is shown immediately.
 - The intro is also skipped for automated browsers (`navigator.webdriver`) and deep links (`#/archive`, `#/sources`).
 - Shared primitives live in `src/lib/motion.tsx` and `src/lib/smooth.tsx`; effects in `src/components/{Intro,Effects,Particles}.tsx`.
+
+## Progressive Web App and devices
+
+- Installable PWA (`vite-plugin-pwa`, Workbox): the manifest, maskable icons and service worker precache the whole site, so it reads offline after the first visit. YouTube thumbnails are cached at runtime; embedded videos and external source links still need a connection.
+- An "Install app" button appears only when the browser offers installation (iOS shows an "Add to Home Screen" hint). New releases show a "Refresh" toast; the service worker never swaps pages silently.
+- Regenerate icons with `node scripts/make-icons.mjs`.
+- Layout scales fluidly from 320px phones to 4K TVs. Safe-area insets keep content clear of notches.
+- Smart TV: user-agent detection (or `?tv=1`) turns on remote/D-pad spatial navigation, large gold focus rings and a 10-foot type scale. Smooth scrolling and the pinned timeline are disabled in this mode.
+- Page changes use the native View Transitions API where supported, with an animated curtain fallback elsewhere.
+- `npm run e2e` covers phone, landscape phone, tablet, desktop and 1080p TV sizes, plus manifest, offline and D-pad tests.

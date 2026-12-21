@@ -15,6 +15,16 @@ export function Particles({ className = '' }: { className?: string }) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let w = 0, h = 0, raf = 0, onScreen = true
     let motes: P[] = []
+    // One pre-rendered soft glow sprite is far cheaper than per-particle shadowBlur.
+    const sprite = document.createElement('canvas')
+    sprite.width = sprite.height = 32
+    const sctx = sprite.getContext('2d')!
+    const grad = sctx.createRadialGradient(16, 16, 0, 16, 16, 16)
+    grad.addColorStop(0, 'rgba(236, 206, 140, 1)')
+    grad.addColorStop(0.25, 'rgba(214, 186, 128, 0.55)')
+    grad.addColorStop(1, 'rgba(198, 166, 107, 0)')
+    sctx.fillStyle = grad
+    sctx.fillRect(0, 0, 32, 32)
 
     const resize = () => {
       w = canvas.clientWidth
@@ -41,12 +51,9 @@ export function Particles({ className = '' }: { className?: string }) {
         m.x += m.vx + Math.sin(t / 2400 + m.phase) * 0.12
         if (m.y < -4) { m.y = h + 4; m.x = Math.random() * w }
         const alpha = m.a * (0.55 + 0.45 * Math.sin(t / 900 + m.phase))
-        ctx.beginPath()
-        ctx.fillStyle = `rgba(214, 186, 128, ${alpha})`
-        ctx.shadowColor = 'rgba(198, 166, 107, 0.8)'
-        ctx.shadowBlur = m.r * 5
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.globalAlpha = alpha
+        const s = m.r * 7
+        ctx.drawImage(sprite, m.x - s / 2, m.y - s / 2, s, s)
       }
       raf = requestAnimationFrame(frame)
     }

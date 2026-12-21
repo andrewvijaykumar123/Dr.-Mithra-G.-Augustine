@@ -15,7 +15,7 @@ type ListProps = { open: string | null; setOpen: (id: string | null) => void }
 export function Timeline() {
   const reduced = usePrefersReducedMotion()
   const wide = useMedia('(min-width: 1024px)')
-  const pinned = wide && !reduced
+  const pinned = wide && !reduced && !document.documentElement.dataset.tv
   const [open, setOpen] = useState<string | null>(null)
 
   return (
@@ -57,7 +57,7 @@ function VerticalTimeline({ open, setOpen }: ListProps) {
             <li key={e.id} className="relative">
               <span aria-hidden="true" className={`absolute -left-[1.85rem] top-6 h-3 w-3 rounded-full border-2 border-gold transition-colors sm:-left-[2.85rem] ${isOpen ? 'bg-gold' : 'bg-navy'}`} />
               <Reveal>
-                <div className="rounded-sm border border-ivory/10 bg-ivory/[0.03]">
+                <div className="glass-soft rounded-sm border border-ivory/10 bg-ivory/[0.03]">
                   <button
                     type="button"
                     aria-expanded={isOpen}
@@ -137,7 +137,7 @@ function PinnedTimeline({ open, setOpen }: ListProps) {
             const isOpen = open === e.id
             return (
               <li key={e.id} ref={(el) => { cards.current[i] = el }} onFocusCapture={() => bringIntoView(i)} className="w-[26rem] shrink-0">
-                <div className={`rounded-sm border bg-ivory/[0.04] transition-colors duration-500 ${i === idx ? 'border-gold/60' : 'border-ivory/10'}`}>
+                <div className={`glass-soft rounded-sm border bg-ivory/[0.04] transition-colors duration-500 ${i === idx ? 'border-gold/60' : 'border-ivory/10'}`}>
                   <button
                     type="button"
                     aria-expanded={isOpen}

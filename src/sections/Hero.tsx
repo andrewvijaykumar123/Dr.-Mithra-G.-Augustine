@@ -60,7 +60,7 @@ export function Hero() {
           <p className="display mt-8 text-2xl text-ivory/90 sm:text-3xl">{profile.roles.join('. ')}.</p>
         </motion.div>
       </motion.div>
-      <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2">
+      <div className="absolute bottom-[calc(1.5rem+var(--curve))] left-1/2 z-10 -translate-x-1/2">
         <Magnetic strength={0.35}>
           <button type="button" onClick={() => go('story')} aria-label="Scroll to the story" className="grid place-items-center gap-1 px-4 py-2 text-gold">
             <span className="eyebrow text-[0.65rem]">Begin</span>

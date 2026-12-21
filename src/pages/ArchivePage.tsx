@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { VTLink as Link } from '../components/VTLink'
 import { PhotoArchive } from '../sections/PhotoArchive'
 import { PressArchive } from '../sections/PressArchive'
 import { VideoLibrary } from '../sections/VideoLibrary'

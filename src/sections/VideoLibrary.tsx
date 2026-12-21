@@ -9,7 +9,7 @@ export function VideoCard({ id }: { id: string }) {
   const v = videos.find((x) => x.id === id)!
   const [playing, setPlaying] = useState(false)
   return (
-    <article className="lift border border-ivory/10 bg-ivory/[0.03]">
+    <article className="lift glass-soft border border-ivory/10 bg-ivory/[0.03]">
       <div className="relative aspect-video bg-black">
         {playing ? (
           <iframe

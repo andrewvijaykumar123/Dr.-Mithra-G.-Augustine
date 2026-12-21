@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { VTLink as Link } from '../components/VTLink'
 import { ExternalLink, Search } from 'lucide-react'
 import { Section } from '../components/Section'
 import { articles } from '../data/articles'
@@ -41,7 +41,7 @@ export function PressArchive({ compact = false }: { compact?: boolean }) {
       <ul className="mt-6 grid gap-5 md:grid-cols-2">
         {shown.map((a) => (
           <li key={a.id}>
-            <article className="lift flex h-full flex-col border border-ivory/15 p-6">
+            <article className="lift glass-soft flex h-full flex-col border border-ivory/15 p-6">
               <p className="eyebrow text-gold">{a.publisher} · {a.category}</p>
               <h3 className="display mt-3 text-2xl leading-tight">{a.headline}</h3>
               <p className="mt-3 flex-1 text-ivory/85">{a.summary}</p>

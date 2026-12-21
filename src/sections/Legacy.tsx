@@ -1,6 +1,7 @@
 import { Section, SourceRefs } from '../components/Section'
 import { VideoCard } from './VideoLibrary'
 import { Reveal } from '../lib/motion'
+import { Candle } from '../components/Candle'
 
 const legacyPoints = [
   { title: 'The College Archives', text: 'The archives he commissioned as a special unit in 1982 keep the college’s own history within reach of scholars and alumni.', ids: ['mcc-alumni', 'mcc-archives'] },
@@ -42,7 +43,8 @@ export function Memorial() {
     <Section id="memorial" tone="navy" eyebrow="Remembrance" title="Memorial and remembrance">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
         <Reveal>
-          <div className="prose-read space-y-4 text-ivory/90">
+          <Candle />
+          <div className="prose-read mt-8 space-y-4 text-ivory/90">
             <p>Dr. Mithra G. Augustine died peacefully in the early hours of 18 February 2025 in Chennai, at the age of 95 as reported.</p>
             <p>
               A funeral service was held at 2 pm on Thursday, 20 February 2025 at Bishop Heber Chapel, Madras Christian College, with burial afterwards at the West Tambaram CSI cemetery.

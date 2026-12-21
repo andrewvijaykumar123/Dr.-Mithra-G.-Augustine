@@ -1,5 +1,6 @@
-﻿import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { VTLink as Link, useAnimatedNavigate } from './VTLink'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowUp, Menu, X } from 'lucide-react'
 import { Magnetic, Ornament, ease } from '../lib/motion'
@@ -22,7 +23,7 @@ export const navItems = [
 ]
 
 export function useGoToSection() {
-  const navigate = useNavigate()
+  const navigate = useAnimatedNavigate()
   const { pathname } = useLocation()
   const lenis = useLenis()
   return (id: string) => {
