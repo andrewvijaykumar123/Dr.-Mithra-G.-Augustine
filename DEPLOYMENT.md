@@ -11,7 +11,7 @@
 GitHub Pages is static, so there is no server to store submissions. The "Share a memory" form builds a pre-filled `mailto:` message
 (and offers "Copy message"). Nothing is auto-published; an editor reviews each submission.
 
-**Action needed:** set `CONTACT_EMAIL` in `src/lib/config.ts`. It is currently a placeholder (`tribute-editor@example.com`); while it is a placeholder the form tells visitors to use "Copy message".
+Share a Memory submissions are addressed to `CONTACT_EMAIL` in `src/lib/config.ts`. Changing it to an `@example.com` address makes the form fall back to the "Copy message" flow.
 A third-party form service (e.g. Formspree) could replace this, but would send visitors' data to that provider, has free-tier limits, and needs a public endpoint ID. It was not used.
 
 ## PWA cache behaviour
