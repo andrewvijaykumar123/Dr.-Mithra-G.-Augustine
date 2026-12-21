@@ -104,3 +104,18 @@ test('mobile menu opens and navigates', async ({ page }) => {
   await page.locator('#mobile-menu').getByRole('button', { name: 'Honours' }).click()
   await expect(page.locator('#mobile-menu')).toHaveCount(0)
 })
+
+test('smooth scrolling responds to the mouse wheel and nav clicks', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'wheel scrolling is a desktop behaviour')
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
+  await page.goto('./')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('intro')).toHaveCount(0, { timeout: 5000 })
+  await page.mouse.move(700, 400)
+  await page.mouse.wheel(0, 1200)
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeGreaterThan(1150)
+  await page.mouse.wheel(0, -80)
+  await page.waitForTimeout(900)
+  await page.getByRole('button', { name: 'Honours' }).first().click()
+  await expect.poll(() => page.evaluate(() => Math.abs((document.getElementById('honours')?.getBoundingClientRect().top ?? 999) - 72)), { timeout: 6000 }).toBeLessThan(120)
+})

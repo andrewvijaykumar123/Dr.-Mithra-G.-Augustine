@@ -11,7 +11,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (reduced || window.matchMedia('(pointer: coarse)').matches) return
-    const instance = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), anchors: false })
+    const instance = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), anchors: false, autoRaf: true })
     setLenis(instance)
     return () => {
       instance.destroy()
